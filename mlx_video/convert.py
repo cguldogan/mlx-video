@@ -70,7 +70,7 @@ def load_safetensors(path: Path) -> Dict[str, mx.array]:
 
 
 def load_transformer_weights(model_path: Path) -> Dict[str, mx.array]:
-    """Load transformer weights from LTX-2 model.
+    """Load transformer weights from LTX-2 distilled model.
 
     Args:
         model_path: Path to LTX-2 model directory
@@ -78,18 +78,14 @@ def load_transformer_weights(model_path: Path) -> Dict[str, mx.array]:
     Returns:
         Dictionary of transformer weights
     """
-    # Try distilled model first, then dev
-    weight_files = [
-        model_path / "ltx-2-19b-distilled.safetensors",
-        model_path / "ltx-2-19b-dev.safetensors",
-    ]
+    # Load distilled model only
+    weight_file = model_path / "ltx-2-19b-distilled.safetensors"
 
-    for weight_file in weight_files:
-        if weight_file.exists():
-            print(f"Loading transformer weights from {weight_file.name}...")
-            return mx.load(str(weight_file))
+    if weight_file.exists():
+        print(f"Loading transformer weights from {weight_file.name}...")
+        return mx.load(str(weight_file))
 
-    raise FileNotFoundError(f"No transformer weights found in {model_path}")
+    raise FileNotFoundError(f"Distilled model weights (ltx-2-19b-distilled.safetensors) not found in {model_path}")
 
 
 def load_vae_weights(model_path: Path) -> Dict[str, mx.array]:
@@ -110,7 +106,7 @@ def load_vae_weights(model_path: Path) -> Dict[str, mx.array]:
 
 
 def load_audio_vae_weights(model_path: Path) -> Dict[str, mx.array]:
-    """Load audio VAE weights from LTX-2 model.
+    """Load audio VAE weights from LTX-2 distilled model.
 
     Args:
         model_path: Path to LTX-2 model directory
@@ -124,11 +120,8 @@ def load_audio_vae_weights(model_path: Path) -> Dict[str, mx.array]:
         model_path / "audio_vae.safetensors",
     ]
 
-    # Also check in main model weights
-    main_paths = [
-        model_path / "ltx-2-19b-distilled.safetensors",
-        model_path / "ltx-2-19b-dev.safetensors",
-    ]
+    # Also check in main distilled model weights
+    main_path = model_path / "ltx-2-19b-distilled.safetensors"
 
     for audio_path in audio_vae_paths:
         if audio_path.exists():
@@ -136,20 +129,19 @@ def load_audio_vae_weights(model_path: Path) -> Dict[str, mx.array]:
             return mx.load(str(audio_path))
 
     # Check main model weights for audio_vae keys
-    for main_path in main_paths:
-        if main_path.exists():
-            print(f"Loading audio VAE weights from {main_path.name}...")
-            all_weights = mx.load(str(main_path))
-            # Filter to only audio_vae keys
-            audio_weights = {k: v for k, v in all_weights.items() if "audio_vae" in k}
-            if audio_weights:
-                return audio_weights
+    if main_path.exists():
+        print(f"Loading audio VAE weights from {main_path.name}...")
+        all_weights = mx.load(str(main_path))
+        # Filter to only audio_vae keys
+        audio_weights = {k: v for k, v in all_weights.items() if "audio_vae" in k}
+        if audio_weights:
+            return audio_weights
 
     raise FileNotFoundError(f"Audio VAE weights not found in {model_path}")
 
 
 def load_vocoder_weights(model_path: Path) -> Dict[str, mx.array]:
-    """Load vocoder weights from LTX-2 model.
+    """Load vocoder weights from LTX-2 distilled model.
 
     Args:
         model_path: Path to LTX-2 model directory
@@ -163,11 +155,8 @@ def load_vocoder_weights(model_path: Path) -> Dict[str, mx.array]:
         model_path / "vocoder.safetensors",
     ]
 
-    # Also check in main model weights
-    main_paths = [
-        model_path / "ltx-2-19b-distilled.safetensors",
-        model_path / "ltx-2-19b-dev.safetensors",
-    ]
+    # Also check in main distilled model weights
+    main_path = model_path / "ltx-2-19b-distilled.safetensors"
 
     for vocoder_path in vocoder_paths:
         if vocoder_path.exists():
@@ -175,14 +164,13 @@ def load_vocoder_weights(model_path: Path) -> Dict[str, mx.array]:
             return mx.load(str(vocoder_path))
 
     # Check main model weights for vocoder keys
-    for main_path in main_paths:
-        if main_path.exists():
-            print(f"Loading vocoder weights from {main_path.name}...")
-            all_weights = mx.load(str(main_path))
-            # Filter to only vocoder keys
-            vocoder_weights = {k: v for k, v in all_weights.items() if "vocoder" in k}
-            if vocoder_weights:
-                return vocoder_weights
+    if main_path.exists():
+        print(f"Loading vocoder weights from {main_path.name}...")
+        all_weights = mx.load(str(main_path))
+        # Filter to only vocoder keys
+        vocoder_weights = {k: v for k, v in all_weights.items() if "vocoder" in k}
+        if vocoder_weights:
+            return vocoder_weights
 
     raise FileNotFoundError(f"Vocoder weights not found in {model_path}")
 

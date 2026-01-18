@@ -31,7 +31,7 @@ Supported models:
 
 ## Usage
 
-> **ℹ️ Info:** Currently, only the distilled variant is supported. Full LTX-2 feature support is coming soon.
+> **ℹ️ Info:** This package uses the distilled LTX-2 model variant for optimal performance on Apple Silicon. The distilled model provides fast inference while maintaining high-quality output.
 
 ### Text-to-Video Generation
 
