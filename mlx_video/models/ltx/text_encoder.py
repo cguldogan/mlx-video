@@ -637,10 +637,10 @@ class LTX2TextEncoder(nn.Module):
         
         self.language_model = LanguageModel.from_pretrained(text_encoder_path)
 
-        # Load transformer weights for feature extractor and connector
-        transformer_files = list(model_path.glob("ltx-2-19*.safetensors"))
-        if transformer_files:
-            transformer_weights = mx.load(str(transformer_files[0]))
+        # Load transformer weights for feature extractor and connector (distilled model only)
+        distilled_file = model_path / "ltx-2-19b-distilled.safetensors"
+        if distilled_file.exists():
+            transformer_weights = mx.load(str(distilled_file))
 
             # Load feature extractor (aggregate_embed)
             if "text_embedding_projection.aggregate_embed.weight" in transformer_weights:

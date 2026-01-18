@@ -10,16 +10,20 @@ from huggingface_hub import snapshot_download
 from PIL import Image
 
 def get_model_path(model_repo: str):
-    """Get or download LTX-2 model path."""
+    """Get or download LTX-2 distilled model path."""
     try:
         return Path(snapshot_download(repo_id=model_repo, local_files_only=True))
     except Exception:
-        print("Downloading LTX-2 model weights...")
+        print("Downloading LTX-2 distilled model weights...")
         return Path(snapshot_download(
             repo_id=model_repo,
             local_files_only=False,
             resume_download=True,
-            allow_patterns=["*.safetensors", "*.json"],
+            allow_patterns=[
+                "ltx-2-19b-distilled.safetensors",
+                "ltx-2-spatial-upscaler-x2-1.0.safetensors",
+                "*.json",
+            ],
         ))
 
 def apply_quantization(model: nn.Module, weights: mx.array, quantization: dict):
