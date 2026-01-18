@@ -15,7 +15,7 @@ def get_model_path(
     path_or_hf_repo: str,
     revision: Optional[str] = None,
 ) -> Path:
-    """Get local path to model, downloading if necessary.
+    """Get local path to distilled model, downloading if necessary.
 
     Args:
         path_or_hf_repo: Local path or HuggingFace repo ID
@@ -29,13 +29,14 @@ def get_model_path(
     if model_path.exists():
         return model_path
 
-    # Download from HuggingFace
+    # Download from HuggingFace (distilled model only)
     model_path = Path(
         snapshot_download(
             repo_id=path_or_hf_repo,
             revision=revision,
             allow_patterns=[
-                "*.safetensors",
+                "ltx-2-19b-distilled.safetensors",
+                "ltx-2-spatial-upscaler-x2-1.0.safetensors",
                 "*.json",
                 "config.json",
             ],
